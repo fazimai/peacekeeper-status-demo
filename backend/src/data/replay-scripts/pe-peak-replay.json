@@ -1,0 +1,204 @@
+{
+  "scriptId": "pe-peak-replay",
+  "name": "和平精英晚高峰状态回放",
+  "description": "模拟晚高峰下登录、匹配、支付等链路的状态波动与恢复。",
+  "stepIntervalMs": 2000,
+  "steps": [
+    {
+      "stepId": "baseline",
+      "offsetMs": 0,
+      "note": "初始化所有模块的正常状态",
+      "events": [
+        {
+          "eventId": "login-baseline",
+          "moduleId": "login",
+          "timestamp": "2026-04-14T12:00:00.000Z",
+          "sourceMode": "replay",
+          "onlineUsers": 1085000,
+          "qps": 6200,
+          "successRate": 99.7,
+          "avgLatencyMs": 68,
+          "p95LatencyMs": 120
+        },
+        {
+          "eventId": "lobby-baseline",
+          "moduleId": "lobby",
+          "timestamp": "2026-04-14T12:00:00.000Z",
+          "sourceMode": "replay",
+          "onlineUsers": 1124000,
+          "qps": 5400,
+          "successRate": 99.8,
+          "avgLatencyMs": 72,
+          "p95LatencyMs": 126
+        },
+        {
+          "eventId": "matchmaking-baseline",
+          "moduleId": "matchmaking",
+          "timestamp": "2026-04-14T12:00:00.000Z",
+          "sourceMode": "replay",
+          "qps": 3100,
+          "successRate": 99.5,
+          "avgLatencyMs": 96,
+          "p95LatencyMs": 188,
+          "matchCount": 860
+        },
+        {
+          "eventId": "battle-baseline",
+          "moduleId": "battle",
+          "timestamp": "2026-04-14T12:00:00.000Z",
+          "sourceMode": "replay",
+          "onlineUsers": 1124000,
+          "successRate": 99.6,
+          "disconnectRate": 0.18,
+          "roomCount": 1260,
+          "matchCount": 840
+        },
+        {
+          "eventId": "voice-baseline",
+          "moduleId": "voice",
+          "timestamp": "2026-04-14T12:00:00.000Z",
+          "sourceMode": "replay",
+          "qps": 2800,
+          "successRate": 99.4,
+          "avgLatencyMs": 88,
+          "p95LatencyMs": 142,
+          "disconnectRate": 0.15
+        },
+        {
+          "eventId": "payment-baseline",
+          "moduleId": "payment",
+          "timestamp": "2026-04-14T12:00:00.000Z",
+          "sourceMode": "replay",
+          "qps": 420,
+          "successRate": 99.2,
+          "avgLatencyMs": 104,
+          "p95LatencyMs": 186,
+          "paymentSuccessRate": 99.1
+        }
+      ]
+    },
+    {
+      "stepId": "matchmaking-warning",
+      "offsetMs": 3000,
+      "note": "晚高峰匹配耗时上升",
+      "events": [
+        {
+          "eventId": "matchmaking-warning",
+          "moduleId": "matchmaking",
+          "timestamp": "2026-04-14T12:00:03.000Z",
+          "sourceMode": "replay",
+          "qps": 3650,
+          "successRate": 98.7,
+          "avgLatencyMs": 158,
+          "p95LatencyMs": 326,
+          "matchCount": 640
+        }
+      ]
+    },
+    {
+      "stepId": "voice-warning",
+      "offsetMs": 6000,
+      "note": "语音链路轻微抖动",
+      "events": [
+        {
+          "eventId": "voice-warning",
+          "moduleId": "voice",
+          "timestamp": "2026-04-14T12:00:06.000Z",
+          "sourceMode": "replay",
+          "qps": 2960,
+          "successRate": 97.6,
+          "avgLatencyMs": 176,
+          "p95LatencyMs": 248,
+          "disconnectRate": 0.42
+        }
+      ]
+    },
+    {
+      "stepId": "payment-critical",
+      "offsetMs": 9000,
+      "note": "活动开启后支付成功率显著下降",
+      "events": [
+        {
+          "eventId": "payment-critical",
+          "moduleId": "payment",
+          "timestamp": "2026-04-14T12:00:09.000Z",
+          "sourceMode": "replay",
+          "qps": 560,
+          "successRate": 93.6,
+          "avgLatencyMs": 236,
+          "p95LatencyMs": 408,
+          "paymentSuccessRate": 92.8
+        }
+      ]
+    },
+    {
+      "stepId": "battle-warning",
+      "offsetMs": 12000,
+      "note": "对局链路出现局部掉线波动",
+      "events": [
+        {
+          "eventId": "battle-warning",
+          "moduleId": "battle",
+          "timestamp": "2026-04-14T12:00:12.000Z",
+          "sourceMode": "replay",
+          "onlineUsers": 1118000,
+          "successRate": 99.1,
+          "disconnectRate": 0.86,
+          "roomCount": 1180,
+          "matchCount": 790
+        }
+      ]
+    },
+    {
+      "stepId": "recovery",
+      "offsetMs": 16000,
+      "note": "核心链路逐步恢复",
+      "events": [
+        {
+          "eventId": "matchmaking-recovery",
+          "moduleId": "matchmaking",
+          "timestamp": "2026-04-14T12:00:16.000Z",
+          "sourceMode": "replay",
+          "qps": 3320,
+          "successRate": 99.2,
+          "avgLatencyMs": 112,
+          "p95LatencyMs": 216,
+          "matchCount": 810
+        },
+        {
+          "eventId": "voice-recovery",
+          "moduleId": "voice",
+          "timestamp": "2026-04-14T12:00:16.000Z",
+          "sourceMode": "replay",
+          "qps": 2840,
+          "successRate": 99.1,
+          "avgLatencyMs": 92,
+          "p95LatencyMs": 150,
+          "disconnectRate": 0.18
+        },
+        {
+          "eventId": "payment-recovery",
+          "moduleId": "payment",
+          "timestamp": "2026-04-14T12:00:16.000Z",
+          "sourceMode": "replay",
+          "qps": 446,
+          "successRate": 98.8,
+          "avgLatencyMs": 124,
+          "p95LatencyMs": 208,
+          "paymentSuccessRate": 98.2
+        },
+        {
+          "eventId": "battle-recovery",
+          "moduleId": "battle",
+          "timestamp": "2026-04-14T12:00:16.000Z",
+          "sourceMode": "replay",
+          "onlineUsers": 1122000,
+          "successRate": 99.5,
+          "disconnectRate": 0.28,
+          "roomCount": 1240,
+          "matchCount": 838
+        }
+      ]
+    }
+  ]
+}

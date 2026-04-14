@@ -1,0 +1,297 @@
+openapi: 3.0.3
+info:
+  title: Peacekeeper Elite Realtime Status API
+  version: 1.0.0
+  description: 和平精英游戏状态页严格实时版本接口契约
+
+paths:
+  /api/status-page/snapshot:
+    get:
+      summary: 获取当前状态页快照
+      operationId: getStatusSnapshot
+      responses:
+        '200':
+          description: 当前状态快照
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RealtimeSnapshot'
+
+  /api/status-page/stream:
+    get:
+      summary: 建立 SSE 实时状态流
+      operationId: streamStatusSnapshot
+      responses:
+        '200':
+          description: SSE 事件流
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /api/ingest/metrics:
+    post:
+      summary: 写入实时指标事件
+      operationId: ingestMetrics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetricIngestEvent'
+      responses:
+        '202':
+          description: 写入成功
+        '400':
+          description: 参数校验失败
+
+  /api/replay/status:
+    get:
+      summary: 获取回放状态
+      operationId: getReplayStatus
+      responses:
+        '200':
+          description: 当前回放状态
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplayStatus'
+
+  /api/replay/start:
+    post:
+      summary: 启动样例回放
+      operationId: startReplay
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                loop:
+                  type: boolean
+                speed:
+                  type: number
+      responses:
+        '200':
+          description: 回放已启动
+        '400':
+          description: 参数校验失败
+
+  /api/replay/stop:
+    post:
+      summary: 停止样例回放
+      operationId: stopReplay
+      responses:
+        '200':
+          description: 回放已停止
+
+components:
+  schemas:
+    MetricIngestEvent:
+      type: object
+      required:
+        - eventId
+        - moduleId
+        - timestamp
+        - sourceMode
+      properties:
+        eventId:
+          type: string
+        moduleId:
+          type: string
+          enum: [login, lobby, matchmaking, battle, voice, payment]
+        timestamp:
+          type: string
+          format: date-time
+        sourceMode:
+          type: string
+          enum: [live, replay]
+        onlineUsers:
+          type: number
+        qps:
+          type: number
+        successRate:
+          type: number
+        avgLatencyMs:
+          type: number
+        p95LatencyMs:
+          type: number
+        disconnectRate:
+          type: number
+        roomCount:
+          type: number
+        matchCount:
+          type: number
+        paymentSuccessRate:
+          type: number
+
+    RealtimeSnapshot:
+      type: object
+      required:
+        - summary
+        - modules
+        - updatedAt
+        - mode
+        - sequence
+      properties:
+        summary:
+          $ref: '#/components/schemas/StatusSummary'
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceModule'
+        updatedAt:
+          type: string
+          format: date-time
+        mode:
+          type: string
+          enum: [live, replay, mock]
+        sequence:
+          type: integer
+        replay:
+          allOf:
+            - $ref: '#/components/schemas/ReplayStatus'
+          nullable: true
+
+    StatusSummary:
+      type: object
+      required:
+        - status
+        - message
+        - updatedAt
+        - metrics
+      properties:
+        status:
+          type: string
+          enum: [normal, warning, critical]
+        message:
+          type: string
+        updatedAt:
+          type: string
+        metrics:
+          $ref: '#/components/schemas/SummaryMetrics'
+
+    SummaryMetrics:
+      type: object
+      required:
+        - onlineUsers
+        - qps
+        - successRate
+        - avgLatencyMs
+        - p95LatencyMs
+        - disconnectRate
+        - roomCount
+        - matchCount
+        - paymentSuccessRate
+      properties:
+        onlineUsers:
+          type: number
+        qps:
+          type: number
+        successRate:
+          type: number
+        avgLatencyMs:
+          type: number
+        p95LatencyMs:
+          type: number
+        disconnectRate:
+          type: number
+        roomCount:
+          type: number
+        matchCount:
+          type: number
+        paymentSuccessRate:
+          type: number
+
+    ServiceModule:
+      type: object
+      required:
+        - id
+        - name
+        - status
+        - summary
+        - history
+        - metrics
+        - updatedAt
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [normal, warning, critical]
+        summary:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatusRecord'
+        metrics:
+          $ref: '#/components/schemas/ModuleMetrics'
+        updatedAt:
+          type: string
+
+    ModuleMetrics:
+      type: object
+      properties:
+        qps:
+          type: number
+        successRate:
+          type: number
+        avgLatencyMs:
+          type: number
+        p95LatencyMs:
+          type: number
+        onlineUsers:
+          type: number
+        disconnectRate:
+          type: number
+        roomCount:
+          type: number
+        matchCount:
+          type: number
+        paymentSuccessRate:
+          type: number
+
+    StatusRecord:
+      type: object
+      required:
+        - index
+        - status
+      properties:
+        index:
+          type: integer
+        status:
+          type: string
+          enum: [normal, warning, critical]
+        label:
+          type: string
+
+    ReplayStatus:
+      type: object
+      required:
+        - scriptId
+        - name
+        - state
+        - currentStep
+        - totalSteps
+        - loop
+        - speed
+      properties:
+        scriptId:
+          type: string
+        name:
+          type: string
+        state:
+          type: string
+          enum: [idle, running, completed, stopped]
+        currentStep:
+          type: integer
+        totalSteps:
+          type: integer
+        loop:
+          type: boolean
+        speed:
+          type: number
