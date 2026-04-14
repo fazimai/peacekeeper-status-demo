@@ -35,10 +35,11 @@ export class IngestService {
       publish?: boolean;
     } = {}
   ): RealtimeSnapshot {
-    validateMetricIngestEvent(payload);
+    const normalizedPayload = normalizeMetricIngestEvent(payload);
+    validateMetricIngestEvent(normalizedPayload);
 
     const previousSnapshot = this.store.getSnapshot();
-    const nextSnapshot = this.aggregator.applyEvent(previousSnapshot, payload, {
+    const nextSnapshot = this.aggregator.applyEvent(previousSnapshot, normalizedPayload, {
       mode: options.mode ?? previousSnapshot.mode
     });
 
@@ -94,6 +95,30 @@ export function validateMetricIngestEvent(payload: MetricIngestEvent): void {
       throw new Error(`${key} 必须在 0 到 100 之间`);
     }
   });
+}
+
+function normalizeMetricIngestEvent(payload: MetricIngestEvent): MetricIngestEvent {
+  return {
+    ...payload,
+    timestamp: normalizeTimestamp(payload.timestamp)
+  };
+}
+
+function normalizeTimestamp(input: string): string {
+  const parsed = new Date(input);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return input;
+  }
+
+  const now = Date.now();
+  const maxFutureSkewMs = 3000;
+
+  if (parsed.getTime() > now + maxFutureSkewMs) {
+    return new Date(now).toISOString();
+  }
+
+  return parsed.toISOString();
 }
 
 function isServiceModuleId(value: string): value is ServiceModuleId {

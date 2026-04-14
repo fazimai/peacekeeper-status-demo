@@ -91,8 +91,16 @@ export class ReplayPlayer {
       return;
     }
 
+    const runtimeTimestamp = new Date().toISOString();
+
     for (const event of step.events) {
-      this.options.ingestService.ingestEvent(event, { mode: "replay" });
+      this.options.ingestService.ingestEvent(
+        {
+          ...event,
+          timestamp: runtimeTimestamp
+        },
+        { mode: "replay" }
+      );
     }
 
     this.status = {
